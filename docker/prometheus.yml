@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+  - job_name: 'vibe-nodes'
+    static_configs:
+      - targets: ['vibe-node:8000'] # This will need to be configured properly

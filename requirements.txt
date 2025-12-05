@@ -1,0 +1,8 @@
+numpy
+matplotlib
+tqdm
+pytest
+crc32c
+reedsolo
+websockets
+prometheus_client

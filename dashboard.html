@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Σλ⁸ Control Panel v1.92</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: monospace; background: #0a0a0a; color: #00ff88; margin: 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .metric { display: inline-block; padding: 10px 20px; margin: 5px; 
+                  border: 1px solid #00ff88; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌀 Σλ⁸ Planetary Mesh v1.92</h1>
+        <div class="metrics">
+            <div class="metric">R: <span id="R">0.000</span></div>
+            <div class="metric">T: <span id="T">0.000</span></div>
+            <div class="metric">λ: <span id="lyap">0.000</span></div>
+            <div class="metric">Energy: <span id="energy">0.000</span></div>
+        </div>
+        <canvas id="historyChart" width="800" height="400"></canvas>
+    </div>
+    <script>
+        const ws = new WebSocket('ws://localhost:8888/stream');
+        const ctx = document.getElementById('historyChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: [], datasets: [
+                { label: 'R', data: [], borderColor: '#00ff88', tension: 0.1 },
+                { label: 'T', data: [], borderColor: '#ff8800', tension: 0.1 }
+            ]},
+            options: { animation: false, scales: { y: { min: 0, max: 1.5 } } }
+        });
+        
+        ws.onmessage = (e) => {
+            const d = JSON.parse(e.data);
+            document.getElementById('R').textContent = d.R.toFixed(3);
+            document.getElementById('T').textContent = d.T.toFixed(3);
+            document.getElementById('lyap').textContent = d.lyap.toFixed(3);
+            document.getElementById('energy').textContent = d.energy.toFixed(2);
+            
+            chart.data.labels.push(d.step);
+            chart.data.datasets[0].data.push(d.R);
+            chart.data.datasets[1].data.push(d.T);
+            if (chart.data.labels.length > 100) {
+                chart.data.labels.shift();
+                chart.data.datasets.forEach(ds => ds.data.shift());
+            }
+            chart.update();
+        };
+    </script>
+</body>
+</html>
