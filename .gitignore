@@ -1,0 +1,15 @@
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Test artifacts
+.pytest_cache/
+
+# OS-specific
+.DS_Store
+
+# Generated files
+kaleidoscope.png
+pure_kuramoto_proof.png
